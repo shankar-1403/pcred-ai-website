@@ -206,7 +206,7 @@ function ReportsPanel() {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Stat label="Paid reports" value={paidOrders.length} tone="text-[#128C4A]" />
-        <Stat label="Collected (incl. GST)" value={rupees(revenue)} tone="text-[#128C4A]" />
+        <Stat label="Collected" value={rupees(revenue)} tone="text-[#128C4A]" />
         <Stat label="Free with coupon" value={freeCount} tone="text-[#6D28D9]" />
         <Stat label="Payment not completed" value={pendingCount} tone="text-[#9A6400]" />
         <Stat label="Leads" value={leads.items.length} />
@@ -285,7 +285,7 @@ function ReportsPanel() {
                 <td className="px-5 py-3.5 whitespace-nowrap">
                   <p>{sourceLabel(order.source)}</p>
                   <p className="text-xs text-[#00245A]/50">
-                    {rupees(order.price)} + GST{order.coupon ? ` · ${order.coupon}` : ''}
+                    {rupees(order.price)}{order.coupon ? ` · ${order.coupon}` : ''}
                   </p>
                 </td>
                 <td className="px-5 py-3.5">
@@ -337,7 +337,7 @@ function ReportsPanel() {
       )}
 
       <p className="text-xs text-[#00245A]/45">
-        Orders are recorded from today onwards; earlier payments are in the Cashfree dashboard. Amounts paid include 18% GST.
+        Orders are recorded from today onwards; earlier payments are in the Cashfree dashboard. Orders paid before 24 Nov 2026 include 18% GST that was added at checkout.
       </p>
     </div>
   )

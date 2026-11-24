@@ -11,12 +11,5 @@ export function isReportPrice(amount) {
     return amount === UDYAM_NUMBER_PRICE_INR || amount === CERTIFICATE_PRICE_INR;
 }
 
-/** Report prices are before GST; 18% GST is added on top of the price (after any coupon). */
-export const GST_RATE = 0.18;
-const paise = (n) => Math.round(n * 100) / 100;
-
-/** { base, gst, total } in rupees, rounded to the paisa. */
-export function withGst(base) {
-    const gst = paise(base * GST_RATE);
-    return { base, gst, total: paise(base + gst) };
-}
+// No GST is added here: Cashfree is sent the report price (after any coupon) as the order amount.
+// Cashfree's own charges and their GST are added for the customer by Cashfree (convenience fee).

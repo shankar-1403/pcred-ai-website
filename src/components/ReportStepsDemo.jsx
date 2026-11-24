@@ -164,12 +164,11 @@ function SeeMatches() {
         </div>
         <div className="mt-1 space-y-0.5 rounded-lg border border-[#DFE6F1] bg-[#F4F7FC] px-1.5 py-1 text-[8px] text-[#44577A] sm:text-[9px]">
           <p className="flex justify-between gap-2 whitespace-nowrap"><span>Report price</span><span>₹699</span></p>
-          <p className="flex justify-between gap-2 whitespace-nowrap"><span>GST (18%)</span><span>₹125.82</span></p>
-          <p className="flex justify-between gap-2 border-t border-[#DFE6F1] pt-0.5 font-bold whitespace-nowrap text-[#0D2147]"><span>Total</span><span>₹824.82</span></p>
+          <p className="flex justify-between gap-2 border-t border-[#DFE6F1] pt-0.5 font-bold whitespace-nowrap text-[#0D2147]"><span>Total</span><span>₹699</span></p>
         </div>
         <div className="relative mt-1">
           <span className="demo-press block rounded-lg bg-[#00245A] py-1 text-center text-[9px] font-semibold text-white sm:text-[10px]" style={{ animationDelay: '2500ms' }}>
-            Pay ₹824.82 to view and download
+            Pay ₹699 to view and download
           </span>
           <Pointer at={2500} />
         </div>

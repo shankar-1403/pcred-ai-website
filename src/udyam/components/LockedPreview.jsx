@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { REPORT_PARAMS, metaFields, track, trackPaidOrder } from '../../lib/metaPixel';
-import { GST_RATE, withGst } from '../../../functions/udyam/src/udyam/prices.js';
 
 const SDK_URL = 'https://sdk.cashfree.com/js/v3/cashfree.js';
 
@@ -77,10 +76,9 @@ export default function LockedPreview({ pack, teaser, onPaid }) {
     const [couponInput, setCouponInput] = useState('');
     const [coupon, setCoupon] = useState(null); // { code, amount, discount } once applied
     const [couponState, setCouponState] = useState({ phase: 'idle', message: '' });
-    // Prices are before GST: the coupon applies to the price, then 18% GST is added
+    // The coupon applies to the price; no GST is added here (Cashfree adds its charges at payment)
     const payable = coupon ? coupon.amount : pack.price?.amount;
-    const due = withGst(Number(payable) || 0);
-    const gstPercent = `${Math.round(GST_RATE * 100)}%`;
+    const due = { total: Number(payable) || 0 };
     const rows = [
         ['Enterprise type', preview.enterprise_type],
         ['Activity', preview.major_activity],
@@ -177,8 +175,8 @@ export default function LockedPreview({ pack, teaser, onPaid }) {
         </div>
       </header>
       <p className="ud-lock__lead">{fromCertificate
-            ? `This is what we read from your certificate. Pay ${priceLabel} + GST to open the full scheme report.`
-            : `This is your fetched record. Pay ${priceLabel} + GST to open the full details and download the scheme report.`}</p>
+            ? `This is what we read from your certificate. Pay ${priceLabel} to open the full scheme report.`
+            : `This is your fetched record. Pay ${priceLabel} to open the full details and download the scheme report.`}</p>
       {teaser ? <Teaser teaser={teaser}/> : null}
       <div className="ud-lock__sheet">
         <dl className="ud-lock__clear">
@@ -217,7 +215,6 @@ export default function LockedPreview({ pack, teaser, onPaid }) {
         {payable > 0 ? (<dl className="ud-lock__bill">
             <div><dt>Report price</dt><dd>{priceLabel}</dd></div>
             {coupon ? <div><dt>Coupon {coupon.code}</dt><dd>−{rupees(coupon.discount)}</dd></div> : null}
-            <div><dt>GST ({gstPercent})</dt><dd>{rupees(due.gst)}</dd></div>
             <div className="ud-lock__bill-total"><dt>Total</dt><dd>{rupees(due.total)}</dd></div>
           </dl>) : null}
         <button className="btn" type="submit" id="pay-preview" disabled={paying}>

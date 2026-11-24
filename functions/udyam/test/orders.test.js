@@ -48,12 +48,12 @@ describe('report orders for the CMS', () => {
         expect(started.status).toBe(200);
         const [orderId, saved] = saveOrder.mock.calls[0];
         expect(orderId).toBe(started.body.order_id);
-        expect(saved).toMatchObject({ status: 'pending', name: 'Ravi', email: 'ravi@example.com', phone: '9876543210', udyam_number: record.udyam_number, price: 699, total: 824.82, coupon: '' });
+        expect(saved).toMatchObject({ status: 'pending', name: 'Ravi', email: 'ravi@example.com', phone: '9876543210', udyam_number: record.udyam_number, price: 699, total: 699, coupon: '' });
 
-        const paid = { order_status: 'PAID', order_amount: 824.82, order_currency: 'INR', order_tags: { seal: sealHash(sealed) } };
+        const paid = { order_status: 'PAID', order_amount: 699, order_currency: 'INR', order_tags: { seal: sealHash(sealed) } };
         const res = await handleUnlockRequest(request('/api/udyam/unlock', { order_id: ORDER, sealed }), deps({ markOrderPaid, fetchImpl: vi.fn(async () => new Response(JSON.stringify(paid), { status: 200 })) }));
         expect(res.status).toBe(200);
-        expect(markOrderPaid).toHaveBeenCalledWith(ORDER, expect.objectContaining({ status: 'paid', amount_paid: 824.82, udyam_number: record.udyam_number, price: 699 }));
+        expect(markOrderPaid).toHaveBeenCalledWith(ORDER, expect.objectContaining({ status: 'paid', amount_paid: 699, udyam_number: record.udyam_number, price: 699 }));
         expect(markOrderPaid.mock.calls[0][1]).not.toHaveProperty('name');
     });
 
