@@ -5,6 +5,7 @@ import { handleVerifyRequest } from './src/handler.js';
 import { handleCheckoutRequest, handleCouponRequest, handleUnlockRequest } from './src/payments/handler.js';
 import { realtimeCouponLookup, realtimeCouponRedemption } from './src/payments/coupon.js';
 import { syncPendingOrders } from './src/payments/sync.js';
+import { handleCashfreeWebhook } from './src/payments/webhook.js';
 import { handleCertificateRequest, handleEnquiryRequest, handleLeadRequest, handleOtpSendRequest, handleOtpVerifyRequest } from './src/intake/handler.js';
 import { readCashfreeConfig } from './src/cashfree/config.js';
 import { apiRoute } from './src/server/route.js';
@@ -106,7 +107,9 @@ export const udyamVerify = onRequest({
         redeemCoupon: realtimeCouponRedemption(),
     };
     const route = apiRoute(incoming);
-    const result = route === 'checkout'
+    const result = route === 'webhook'
+        ? await handleCashfreeWebhook(incoming, deps)
+        : route === 'checkout'
         ? await handleCheckoutRequest(incoming, deps)
         : route === 'unlock'
             ? await handleUnlockRequest(incoming, deps)

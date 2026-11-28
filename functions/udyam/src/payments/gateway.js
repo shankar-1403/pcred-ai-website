@@ -40,7 +40,8 @@ export async function createPaymentOrder(config, order, fetchImpl = fetch) {
                     customer_id: order.customerId,
                     customer_phone: order.phone,
                 },
-                order_meta: { return_url: order.returnUrl },
+                // notify_url: Cashfree tells the server when the payment succeeds (webhook)
+                order_meta: order.notifyUrl ? { return_url: order.returnUrl, notify_url: order.notifyUrl } : { return_url: order.returnUrl },
                 order_tags: order.coupon ? { seal: order.sealTag, coupon: order.coupon } : { seal: order.sealTag },
                 order_note: 'PCRED Udyam scheme report',
             }),

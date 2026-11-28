@@ -217,6 +217,7 @@ export async function handleCheckoutRequest(req, deps) {
         phone,
         customerId: `cust_${createHash('sha256').update(phone).digest('hex').slice(0, 12)}`,
         returnUrl: `${siteOrigin(req.headers)}/report?order_id={order_id}`,
+        notifyUrl: `${SITE_URL}/api/udyam/cashfree-webhook`,
         sealTag: sealHash(sealed),
         coupon: priced.code,
     }, deps.fetchImpl);
@@ -304,9 +305,11 @@ export async function handleUnlockRequest(req, deps) {
     }
     // Business and price again, so the row is complete even if saving it at checkout failed
     const { name: _n, email: _e, phone: _p, ...business } = orderDocument(opened.record, opened.amount);
-    await recordOrder(deps.markOrderPaid, orderId, { ...business, status: 'paid', amount_paid: amount, ...(coupon ? { coupon } : {}) });
+    await recordOrder(deps.markOrderPaid, orderId, { ...business, status: 'paid', amount_paid: amount, purchase_tracked: true, ...(coupon ? { coupon } : {}) });
     logEvent('info', 'udyam_pay', { outcome: 'unlocked', order_id: orderId });
-    if (saved?.status !== 'paid') {
+    // Cashfree's webhook or check may have marked the order paid first; Meta still gets the Purchase once
+    const tracked = saved?.purchase_tracked === true || (saved?.status === 'paid' && saved?.synced_from_cashfree !== true);
+    if (!tracked) {
         // Meta AddPaymentInfo + Purchase; the browser Pixel uses the same event ids
         const ctx = metaContext(body, req.headers);
         const user = { name: saved?.name, email: saved?.email, phone: saved?.phone || payment.order?.customer_details?.customer_phone };

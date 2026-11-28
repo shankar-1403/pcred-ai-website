@@ -32,7 +32,7 @@ describe('syncPendingOrders', () => {
             now: () => NOW,
         });
         expect(result).toEqual({ checked: 3, paid: 1, failed: 0 });
-        expect(marked).toEqual([['pcred_pay_paid000000000000', { status: 'paid', amount_paid: 349, synced_from_cashfree: true }]]);
+        expect(marked).toEqual([['pcred_pay_paid000000000000', { status: 'paid', amount_paid: 349, synced_from_cashfree: true, confirmed_by: 'cashfree_check', coupon: 'HALF' }]]);
         expect(redeemed).toEqual([['HALF', 'pcred_pay_paid000000000000', 349]]);
         expect(asked.some((u) => u.includes('pcred_pay_fresh'))).toBe(false);
     });

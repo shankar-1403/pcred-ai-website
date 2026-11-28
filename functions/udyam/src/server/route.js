@@ -2,6 +2,8 @@
 export function apiRoute(req) {
     const raw = req?.path || req?.url || req?.originalUrl || '/';
     const path = String(raw).split('?')[0];
+    if (path.endsWith('/cashfree-webhook'))
+        return 'webhook';
     if (path.endsWith('/otp/send'))
         return 'otp-send';
     if (path.endsWith('/otp/verify'))
