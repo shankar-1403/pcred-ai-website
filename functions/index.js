@@ -75,4 +75,4 @@ export const importSchemes = onRequest(
 
 // Udyam verification, certificate intake, OTP, payment and the 90-day lead cache, moved here from
 // the separate pcred-udyam-system project. Hosting rewrites /api/udyam/* to udyamVerify (firebase.json).
-export { udyamVerify, deactivateLeads } from './udyam/index.js'
+export { udyamVerify, deactivateLeads, syncPaidOrders } from './udyam/index.js'
