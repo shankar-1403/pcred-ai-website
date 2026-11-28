@@ -4,6 +4,7 @@ import { defineSecret } from 'firebase-functions/params';
 import { handleVerifyRequest } from './src/handler.js';
 import { handleCheckoutRequest, handleCouponRequest, handleUnlockRequest } from './src/payments/handler.js';
 import { realtimeCouponLookup, realtimeCouponRedemption } from './src/payments/coupon.js';
+import { syncPendingOrders } from './src/payments/sync.js';
 import { handleCertificateRequest, handleEnquiryRequest, handleLeadRequest, handleOtpSendRequest, handleOtpVerifyRequest } from './src/intake/handler.js';
 import { readCashfreeConfig } from './src/cashfree/config.js';
 import { apiRoute } from './src/server/route.js';
@@ -139,4 +140,22 @@ export const deactivateLeads = onSchedule({
 }, async () => {
     const count = await deactivateExpiredLeads();
     logEvent('info', 'udyam_lead', { outcome: 'deactivated', count });
+});
+
+/** Marks orders paid when Cashfree has the payment but the customer never came back to the site. */
+export const syncPaidOrders = onSchedule({
+    schedule: 'every 10 minutes',
+    timeZone: 'Asia/Kolkata',
+    region: REGION,
+    secrets: [CASHFREE_PG_CLIENT_ID, CASHFREE_PG_CLIENT_SECRET],
+    timeoutSeconds: 120,
+    memory: '256MiB',
+}, async () => {
+    const result = await syncPendingOrders({
+        pg: loadPgConfig(),
+        listPending: orderStore.listPending,
+        markPaid: orderStore.markPaid,
+        redeemCoupon: realtimeCouponRedemption(),
+    });
+    logEvent('info', 'udyam_pay', { outcome: 'sync_done', ...result });
 });

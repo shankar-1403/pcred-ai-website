@@ -65,6 +65,17 @@ export function realtimeOrderStore() {
             await database().ref(`orders/${orderId}`).update({ ...jsonValue(fields), paid_at: ServerValue.TIMESTAMP });
         },
         find: async (orderId) => (await database().ref(`orders/${orderId}`).get()).val(),
+        /** Orders still "pending" that were created at or after sinceMs. */
+        listPending: async (sinceMs) => {
+            const snap = await database().ref('orders').orderByChild('created_at').startAt(sinceMs).get();
+            const pending = [];
+            snap.forEach((child) => {
+                const order = child.val();
+                if (child.key && order?.status === 'pending')
+                    pending.push({ id: child.key, order });
+            });
+            return pending;
+        },
     };
 }
 
