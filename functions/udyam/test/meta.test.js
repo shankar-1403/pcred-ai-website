@@ -85,7 +85,7 @@ describe('meta conversions api', () => {
         const [event] = meta.body.data;
         expect(event.event_name).toBe('InitiateCheckout');
         expect(event.event_id).toBe(`ic_${res.body.order_id}`);
-        expect(event.custom_data).toMatchObject({ value: 699, currency: 'INR' });
+        expect(event.custom_data).toMatchObject({ value: 824.82, currency: 'INR' });
         expect(event.user_data.ph).toEqual([sha('919876543210')]);
         expect(event.user_data.fbp).toBe(FBP);
         // Nothing about the business reaches Meta
@@ -95,7 +95,7 @@ describe('meta conversions api', () => {
 
     it('sends AddPaymentInfo and Purchase once when the order is paid', async () => {
         const sealed = sealRecord(record, SECRET, Date.now(), UDYAM_NUMBER_PRICE_INR);
-        const paid = { order_status: 'PAID', order_amount: 699, order_currency: 'INR', order_tags: { seal: sealHash(sealed) } };
+        const paid = { order_status: 'PAID', order_amount: 824.82, order_currency: 'INR', order_tags: { seal: sealHash(sealed) } };
         const metaCalls = [];
         const fetchImpl = vi.fn(async (url, init) => {
             if (String(url).includes('graph.facebook.com')) {
@@ -112,13 +112,13 @@ describe('meta conversions api', () => {
             markOrderPaid: async (_id, fields) => { stored = { ...stored, ...fields }; },
         };
         const first = await handleUnlockRequest(request('/api/udyam/unlock', { order_id: orderId, sealed }), deps);
-        expect(first.body.payment).toEqual({ order_id: orderId, amount: 699, currency: 'INR' });
+        expect(first.body.payment).toEqual({ order_id: orderId, amount: 824.82, currency: 'INR' });
         expect(metaCalls).toHaveLength(1);
         expect(metaCalls[0].data.map((e) => [e.event_name, e.event_id])).toEqual([
             ['AddPaymentInfo', `api_${orderId}`],
             ['Purchase', `purchase_${orderId}`],
         ]);
-        expect(metaCalls[0].data[1].custom_data).toMatchObject({ value: 699, currency: 'INR' });
+        expect(metaCalls[0].data[1].custom_data).toMatchObject({ value: 824.82, currency: 'INR' });
         expect(metaCalls[0].data[1].user_data.em).toEqual([sha('asha@example.com')]);
         // Opening the report again (refresh, return link) does not send a second Purchase
         await handleUnlockRequest(request('/api/udyam/unlock', { order_id: orderId, sealed }), deps);

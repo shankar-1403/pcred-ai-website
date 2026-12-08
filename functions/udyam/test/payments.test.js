@@ -117,8 +117,8 @@ describe('payment handlers', () => {
         const sent = JSON.parse(calls[0].init.body);
         expect(calls[0].url).toBe('https://api.cashfree.com/pg/orders');
         expect(calls[0].init.headers['x-client-id']).toBe('pg_id');
-        // ₹699 is the order amount (no GST added by our code)
-        expect(sent.order_amount).toBe(699);
+        // ₹699 before GST, charged with 18% GST added
+        expect(sent.order_amount).toBe(824.82);
         expect(sent.order_currency).toBe('INR');
         expect(sent.customer_details.customer_phone).toBe('9876543210');
         expect(sent.order_tags.seal).toBe(sealHash(sealed));
@@ -168,7 +168,7 @@ describe('payment handlers', () => {
         const tag = sealHash(sealed);
         const paid = {
             order_status: 'PAID',
-            order_amount: 699,
+            order_amount: 824.82,
             order_currency: 'INR',
             order_tags: { seal: tag },
         };
