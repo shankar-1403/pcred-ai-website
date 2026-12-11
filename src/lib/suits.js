@@ -54,7 +54,7 @@ export const starterSuits = [
     products: [
       {
         name: 'Startup Advisory Kit',
-        price: 0,
+        price: 10000,
         description: 'Research, financial projections and investor-ready documents for an early-stage business, in one engagement.',
         documents: [
           'Market Research Report',
