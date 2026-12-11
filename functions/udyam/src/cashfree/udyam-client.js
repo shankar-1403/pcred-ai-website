@@ -85,11 +85,13 @@ export function classifyCashfreeError(httpStatus, body) {
         return { httpStatus: 429, code: 'RATE_LIMITED', reason: code || 'cashfree_rate_limited', level: 'warn' };
     }
     if (httpStatus >= 500) {
-        return { httpStatus: 502, code: 'UPSTREAM_ERROR', reason: `cashfree_${httpStatus}`, level: 'warn' };
+        // Usually the Udyam portal behind Cashfree failed for a moment: try once more after a pause
+        return { httpStatus: 502, code: 'UPSTREAM_ERROR', reason: `cashfree_${httpStatus}`, level: 'warn', retryWithNewId: true, retryAfterMs: 1500 };
     }
     return { httpStatus: 502, code: 'UPSTREAM_ERROR', reason: `unexpected_http_${httpStatus}`, level: 'error' };
 }
-const MAX_ATTEMPTS = 2; // a second attempt only after a duplicate verification_id
+const RETRY_IF_FAILED_WITHIN_MS = 8_000;
+const MAX_ATTEMPTS = 2; // a second attempt only after a duplicate verification_id or a Cashfree 5xx
 /**
  * Verifies a (validated, normalised) Udyam Registration Number with Cashfree's production API.
  * Never throws: every outcome is returned as a VerifyResult.
@@ -191,8 +193,13 @@ export async function verifyUdyam(udyam, deps = {}) {
             ...base, outcome: 'error', reason: f.reason, cf_code: str(b.code) || null, cf_type: str(b.type) || null,
             cf_message: str(b.message) ? scrub(str(b.message)) : null, egress_ip: f.egressIp, hint: f.hint,
         });
-        if (f.retryWithNewId && attempt < MAX_ATTEMPTS)
+        // A slow first failure is not retried, so both tries stay inside the function's 30-second limit
+        const quickEnough = !f.retryAfterMs || now() - started < RETRY_IF_FAILED_WITHIN_MS;
+        if (f.retryWithNewId && attempt < MAX_ATTEMPTS && quickEnough) {
+            if (f.retryAfterMs)
+                await new Promise((resolve) => setTimeout(resolve, deps.retryDelayMs ?? f.retryAfterMs));
             continue;
+        }
         const failed = fail(f.code, f.httpStatus, verificationId);
         // A setup problem (keys, 2FA, balance) shows Cashfree's reason on the page; it never has keys
         if (f.code === 'SERVICE_UNAVAILABLE' || f.code === 'UPSTREAM_ERROR') {

@@ -102,7 +102,11 @@ describe('verifyUdyam: errors', () => {
     ];
     for (const [name, res, httpStatus, code, reason] of cases) {
         it(`${name} → ${httpStatus} ${code}`, async () => {
-            const r = await verifyUdyam(URN, { fetchImpl: fakeFetch(res).impl, config });
+            // A Cashfree 5xx is tried twice, so it gets the same answer both times
+            const fetched = res.status >= 500 ? fakeFetch(() => res.clone(), () => res.clone()) : fakeFetch(res);
+            const r = await verifyUdyam(URN, { fetchImpl: fetched.impl, config, retryDelayMs: 0 });
+            if (res.status >= 500)
+                expect(fetched.calls).toHaveLength(2);
             expect(r).toMatchObject({ ok: false, httpStatus, code });
             if (!r.ok) {
                 expect(r.message.startsWith(USER_MESSAGES[code])).toBe(true);
@@ -169,5 +173,17 @@ describe('logging', () => {
             expect(all).not.toContain(secret);
         }
         expect(all).toContain('UDYAM-MH-26-****345');
+    });
+});
+
+describe('verifyUdyam: Cashfree 5xx retry', () => {
+    it('tries once more and succeeds when the second answer is good', async () => {
+        const good = fakeFetch(
+            () => jsonRes(502, { type: 'internal_error', code: 'verification_failed', message: 'verification attempt failed' }),
+            () => jsonRes(200, raw),
+        );
+        const r = await verifyUdyam(URN, { fetchImpl: good.impl, config, retryDelayMs: 0 });
+        expect(good.calls).toHaveLength(2);
+        expect(r.ok).toBe(true);
     });
 });
