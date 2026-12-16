@@ -49,7 +49,7 @@ function formatUdyam(value) {
 
 function Banner() {
   const navigate = useNavigate()
-  const [mode, setMode] = useState('number')
+  const [mode, setMode] = useState('')
   const [udyam, setUdyam] = useState('')
   const [udyamError, setUdyamError] = useState('')
   const [certificate, setCertificate] = useState(null)
@@ -172,7 +172,7 @@ function Banner() {
               </span>
               <div className="liquid-glass rounded-[2rem] p-3 sm:p-4">
                 <div>
-                  <div className="flex gap-2" role="group" aria-label="Start the report with">
+                  {/* <div className="flex gap-2" role="group" aria-label="Start the report with">
                     {MODES.map((item) => (
                       <button
                         key={item.id}
@@ -195,10 +195,19 @@ function Banner() {
                         </span>
                       </button>
                     ))}
+                  </div> */}
+                  <div className="flex justify-between">
+                    <div>
+                      <p className='text-[#00245A] text-base md:text-lg font-bold'>Upload Certificate</p>
+                    </div>
+                    <div>
+                      <div className='bg-green-700/20 py-1 px-3 rounded-4xl'>
+                        <span className='text-green-700 text-xl md:text-lg font-bold'>₹499</span>
+                      </div>
+                    </div>
                   </div>
-
                   <div className="mt-3 flex flex-col gap-2.5 sm:flex-row">
-                    {mode === 'number' ? (
+                    {/* {mode === 'number' ? (
                       <label
                         htmlFor="udyam_no"
                         className={`flex min-h-14 min-w-0 flex-1 cursor-text items-center rounded-full border-2 bg-white px-5 py-3 shadow-[0_10px_24px_-12px_rgba(0,36,90,0.45)] transition focus-within:border-[#00B2FC] focus-within:ring-4 focus-within:ring-[#00B2FC]/20 ${
@@ -255,24 +264,72 @@ function Banner() {
                           className="sr-only"
                         />
                       </label>
-                    )}
+                    )} */}
+                    <label
+                      htmlFor="udyam_certificate"
+                      className={`flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-full border-2 border-dashed bg-white px-4 py-2 shadow-[0_10px_24px_-12px_rgba(0,36,90,0.45)] transition hover:border-[#00B2FC] has-[:focus-visible]:border-[#00B2FC] has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-[#00B2FC]/20 ${fileError ? 'border-[#C2261C]/60' : 'border-[#00245A]/20'
+                        }`}
+                    >
+                      <span className="sr-only">Udyam certificate</span>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EAF6FF] text-[#003BD9]">
+                        <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4.5 w-4.5">
+                          <path d="M6 2.5h5.5L15 6v11.5H6z M11 2.5V6.5h4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                        </svg>
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className={`block truncate text-sm font-semibold ${certificate ? 'text-[#00245A]' : 'text-[#00245A]/80'}`}>
+                          {certificate ? certificate.name : 'Choose the Udyam certificate'}
+                        </span>
+                        <span className="block text-xs text-[#00245A]/55">PDF up to 8 MB, read on your device</span>
+                      </span>
+                      <input
+                        id="udyam_certificate"
+                        name="udyam_certificate"
+                        type="file"
+                        accept=".pdf,application/pdf"
+                        onChange={onFileChange}
+                        className="sr-only"
+                      />
+                    </label>
 
                     <button
                       type="submit"
                       className="group relative inline-flex min-h-14 shrink-0 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#4F46E5] to-[#7C3AED] px-7 py-3.5 sm:min-w-36 shadow-[0_14px_30px_-12px_rgba(91,33,182,0.7)] text-sm font-semibold text-white transition hover:from-[#6366F1] hover:to-[#8B5CF6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C3AED]"
                     >
                       <span aria-hidden="true" className="btn-shine pointer-events-none absolute inset-y-0 left-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/35 to-transparent" />
-                      {mode === 'number' ? 'Verify' : 'Upload'}
+                      {/* {mode === 'number' ? 'Verify' : 'Upload'} */}
+                      Upload
                       <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 transition group-hover:translate-x-0.5">
                         <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     </button>
                   </div>
-                  {mode === 'number' ? (
+                  {/* <div className="flex justify-between mt-3 items-center">
+                    <div className='flex items-center gap-2'>
+                      <svg xmlns="http://www.w3.org/2000/svg"
+                        width="25"
+                        height="25"
+                        viewBox="0 0 58 58"
+                        fill="none">
+                        <path
+                          d="M10 30.5L28.5 11.5Q29.5 10.5 31 10.5H46Q48.5 10.5 48.5 13V27Q48.5 28.5 47 30L29 48Q27 50 25 48L10 33Q8.5 31.5 10 30.5Z"
+                          stroke="#101B50"
+                          stroke-width="3.2"
+                          stroke-linejoin="round"
+                          stroke-linecap="round" />
+                        <circle cx="37.5" cy="19" r="2.5" fill="#101B50" />
+                      </svg>
+                      <p id="udyam_format" className="text-base font-bold text-[#00245A]">Verification Charges</p>
+                    </div>
+                    <div>
+                      <span className='text-green-700 text-2xl font-bold'>₹499</span>
+                    </div>
+                  </div> */}
+                  {/* {mode === 'number' ? (
                     <p id="udyam_format" className="mt-2 px-5 text-xs text-[#00245A]/60">
                       Format: <span className="font-mono">UDYAM-XX-00-0000000</span>, as on your Udyam certificate
                     </p>
-                  ) : null}
+                  ) : null} */}
                 </div>
               </div>
             </div>
